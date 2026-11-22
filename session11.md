@@ -87,6 +87,12 @@ clean: True | verified hours: 190
 - La respuesta se pasa a RAGAS como texto sin el total, porque el total lo calcula el código y el juez lo marcaría como afirmación no respaldada.
 
 ### Resultados
+Métrica	Qué mide	Entradas
+Faithfulness	¿las afirmaciones de la respuesta están respaldadas por los contextos?
+AnswerRelevancy	¿la respuesta contesta a la pregunta? Genera preguntas a partir de la respuesta y las compara con la original por embeddings	
+ContextPrecision	¿los chunks útiles (según la referencia) aparecen arriba en el ranking?	
+ContextRecall	¿lo que dice la referencia se puede atribuir a los contextos recuperados?
+
 
 | Query | Faithfulness | Answer relevancy | Context precision | Context recall | Citations | Verified h | Reference h |
 |---|---|---|---|---|---|---|---|
