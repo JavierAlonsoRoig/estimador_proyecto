@@ -3,6 +3,7 @@ from app.routers import estimations, sessions
 from app.embedding_pipeline.router import router as embeddings_router
 from app.embedding_pipeline.search import router as search_router
 from app.generation.router import router as rag_router
+from app.agent.router import router as agent_router
 from uuid import uuid4
 
 import structlog
@@ -29,6 +30,7 @@ app.include_router(estimations.router)
 app.include_router(sessions.router)
 app.include_router(embeddings_router, prefix="/embeddings", tags=["embeddings"])
 app.include_router(search_router, tags=["embeddings"])
+app.include_router(agent_router, prefix="/agent", tags=["agent"])
 
 app.include_router(rag_router, prefix="/rag", tags=["rag"])
 
