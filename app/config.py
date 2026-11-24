@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     JUDGE_MODEL: str = "gpt-4.1"  # RAGAS judge: stronger than, and different from, the generator
 
 
+        # Agent (session 12)
+    AGENT_MODEL: str = "gpt-5-mini"          # debug the loop cheaply; switch to gpt-5 for the real run
+    AGENT_REASONING_EFFORT: str = "medium"
+    AGENT_MAX_ITERATIONS: int = 10           # safety stop, on top of the loop's natural exit
+
+
+
 
 
     class Config:
