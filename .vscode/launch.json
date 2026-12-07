@@ -26,6 +26,26 @@
             ],
             "justMyCode": false,
             "console": "integratedTerminal"
+        },
+                {
+            "name": "Graph: run_graph.py",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/run_graph.py",
+            "args": ["${input:transcript}"],
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true,
+            "console": "integratedTerminal"
+        }
+        
+    ]
+    ,    "inputs": [
+        {
+            "id": "transcript",
+            "type": "pickString",
+            "description": "Transcript to run",
+            "options": ["simple", "complex"],
+            "default": "simple"
         }
     ]
 }

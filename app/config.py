@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     AGENT_REASONING_EFFORT: str = "medium"
     AGENT_MAX_ITERATIONS: int = 10           # safety stop, on top of the loop's natural exit
 
-
+    LOGFIRE_TOKEN: str = ""
 
 
 
