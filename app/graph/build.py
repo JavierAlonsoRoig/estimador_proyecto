@@ -1,33 +1,44 @@
-"""Wire the estimation graph: five nodes in sequence."""
+"""Wire the supervisor graph: a star. Only the supervisor routes; every specialist returns to it."""
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
-from app.graph.nodes import (
-    GraphContext,
-    classify_components,
-    extract_requirements,
-    generate_estimate,
-    search_budgets,
-    validate_and_consolidate,
+from app.graph.agents import (
+    budget_searcher,
+    coherence_validator,
+    estimate_generator,
+    requirements_extractor,
 )
-from app.graph.state import EstimationState
+from app.graph.context import GraphContext
+from app.graph.gate import finalize, human_review_gate
+from app.graph.privilege import verify_tool_grants
+from app.graph.state import SupervisorState
+from app.graph.supervisor import supervisor
+
+SPECIALISTS = {
+    "requirements_extractor": requirements_extractor,
+    "budget_searcher": budget_searcher,
+    "estimate_generator": estimate_generator,
+    "coherence_validator": coherence_validator,
+}
 
 
-def build_graph(checkpointer: BaseCheckpointSaver | None = None):
-    builder = StateGraph(EstimationState, context_schema=GraphContext)
+def build_supervisor_graph(checkpointer: BaseCheckpointSaver | None = None):
+    verify_tool_grants()  # fail at startup on a misconfigured grant, not in the middle of a run
+    builder = StateGraph(SupervisorState, context_schema=GraphContext)
 
-    builder.add_node("extract_requirements", extract_requirements)
-    builder.add_node("classify_components", classify_components)
-    builder.add_node("search_budgets", search_budgets)  # sequential for now
-    builder.add_node("generate_estimate", generate_estimate)
-    builder.add_node("validate_and_consolidate", validate_and_consolidate)
+    # supervisor -> {specialists, human_review_gate}: NO add_edge here. Those edges are drawn at
+    # runtime by Command(goto=...); LangGraph reads the possible targets from its return annotation.
+    builder.add_node("supervisor", supervisor)
+    for name, specialist in SPECIALISTS.items():
+        builder.add_node(name, specialist)
+        builder.add_edge(name, "supervisor")  # every specialist reports back to the centre
+    builder.add_node("human_review_gate", human_review_gate)
+    builder.add_node("finalize", finalize)
 
-    builder.add_edge(START, "extract_requirements")
-    builder.add_edge("extract_requirements", "classify_components")
-    builder.add_edge("classify_components", "search_budgets")
-    builder.add_edge("search_budgets", "generate_estimate")
-    builder.add_edge("generate_estimate", "validate_and_consolidate")
-    builder.add_edge("validate_and_consolidate", END)
+    builder.add_edge(START, "supervisor")
+    builder.add_edge("human_review_gate", "finalize")
+    builder.add_edge("finalize", END)
 
+    # A checkpointer is required for interrupt(): the paused state has to live somewhere
     return builder.compile(checkpointer=checkpointer)

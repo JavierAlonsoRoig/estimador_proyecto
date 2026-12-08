@@ -18,12 +18,12 @@ from app.config import get_settings  # noqa: E402
 from app.db import SessionLocal, engine  # noqa: E402
 from app.embedding_pipeline.embedder import OpenAIEmbedder  # noqa: E402
 from app.graph.checkpointer import open_checkpointer  # noqa: E402
-from app.graph.nodes import GraphContext  # noqa: E402
-from app.graph.supervisor.build import build_supervisor_graph  # noqa: E402
+from app.graph.build import build_supervisor_graph  # noqa: E402
+from app.graph.context import GraphContext  # noqa: E402
 from app.observability import configure_observability  # noqa: E402
 from app.retrieval.reranker import get_reranker  # noqa: E402
 
-TRANSCRIPTS_DIR = Path("app/Fixtures/transcripts")
+TRANSCRIPTS_DIR = Path("data/transcripts")
 
 
 def load_transcript(name_or_path: str) -> tuple[str, str]:
@@ -103,7 +103,7 @@ async def main() -> None:
 
     settings = get_settings()
     name, transcript = load_transcript(args.transcript)
-    thread_id = f"s14-estimation-{uuid.uuid4().hex[:12]}"  # namespaced: never collides with session 13 threads
+    thread_id = f"s14-estimation-{uuid.uuid4().hex[:12]}"  # one run = one checkpointer thread
     config = {"configurable": {"thread_id": thread_id}}
     print(f"thread_id: {thread_id}")
 
@@ -131,6 +131,7 @@ async def main() -> None:
     await engine.dispose()
 
     print_report(final_state)
+    Path("traces").mkdir(exist_ok=True)
     out_path = Path("traces") / f"supervisor_{name}_{context.model}.json"
     out_path.write_text(json.dumps(final_state, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     print(f"\nFinal state saved to {out_path}")

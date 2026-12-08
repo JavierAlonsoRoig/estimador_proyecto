@@ -1,51 +1,41 @@
 [project]
-name = "estimador-cag"
-version = "0.1.0"
-description = "Add your description here"
+name = "estimador-ai"
+version = "0.14.0"
+description = "Software effort estimation from meeting transcripts: supervisor multi-agent graph (LangGraph) with human review"
 readme = "README.md"
-authors = [
-    { name = "Javier Alonso", email = "javier@kpianalisis.com" }
-]
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
-    "anthropic>=1.5.0",
     "asyncpg>=0.32.0",
     "fastapi>=0.141.1",
-    "jinja2>=3.1.6",
+    "httpx>=0.28.0",
     "langgraph>=1.2.22",
     "langgraph-checkpoint-postgres>=3.2.1",
-    "litellm>=1.83.0",
     "logfire>=6.2.0",
     "openai>=1.0.0",
     "pgvector>=0.5.1",
     "pydantic-settings>=2.15.0",
-    "pypdf>=6.20.0",
-    "python-docx>=1.2.0",
-    "python-dotenv>=1.2.3",
-    "ragas>=0.4.4",
     "sentence-transformers>=6.3.0",
     "sqlalchemy[asyncio]>=2.1.6",
-    "streamlit>=1.64.0",
     "structlog>=26.1.0",
     "tiktoken>=0.7.0",
     "torch>=2.15.0",
     "uvicorn>=0.52.4",
 ]
 
-[project.scripts]
-estimador-cag = "estimador_cag:main"
-
-[build-system]
-requires = ["uv_build>=0.12.13,<0.13.0"]
-build-backend = "uv_build"
-
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
+    "pytest-asyncio>=1.0.0",
 ]
+
+[tool.uv]
+package = false  # an application, not a library: nothing to build or install
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
+asyncio_mode = "auto"
+
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
 
@@ -53,3 +43,6 @@ torch = [{ index = "pytorch-cpu" }]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[tool.logfire]
+ignore_no_config = true  # tests and scripts that don't call configure_observability() stay quiet

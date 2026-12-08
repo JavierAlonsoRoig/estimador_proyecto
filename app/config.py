@@ -1,49 +1,34 @@
-from pydantic_settings import BaseSettings
 from functools import lru_cache
 
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
 class Settings(BaseSettings):
-    OPENAI_API_KEY: str = ''
-    ANTHROPIC_API_KEY: str = ''
-    LLM_PROVIDER: str = "anthropic" #"openai"
-    LLM_MODEL: str = "claude-haiku-4-5" #"gpt-4o-mini"
-    APP_ENV: str = "development"
-    LOG_LEVEL: str = "DEBUG"
-    API_URL: str = "http://localhost:8000"
-    MAX_TURNS: int = 6
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    OPENAI_API_KEY: str = ""
     DATABASE_URL: str = "postgresql+asyncpg://estimator:estimator@localhost:5432/estimator"
-     # Retrieval (session 10)
-    SEARCH_MODE: str = "hybrid"   # "vector" | "hybrid"
-    RECALL_K: int = 50            # candidates per branch before fusing/reranking
-    RRF_K: int = 60               # RRF smoothing constant
-    
-    RERANK_ENABLED: bool = False  # cross-encoder second stage on/off
+    API_URL: str = "http://localhost:8000"
+    LOGFIRE_TOKEN: str = ""  # empty = traces stay local
+
+    # Retrieval: hybrid search (vector + full text, fused with RRF) reranked by a cross-encoder
+    RECALL_K: int = 50  # candidates per branch before fusing/reranking
+    RRF_K: int = 60  # RRF smoothing constant
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
-    # Generation (session 11)
-    GENERATION_MODEL: str = "gpt-4.1-mini"  # OpenAI model with Structured Outputs support
-    CONTEXT_TOP_K: int = 8                  # chunks passed to the generator
-    
-    JUDGE_MODEL: str = "gpt-4.1"  # RAGAS judge: stronger than, and different from, the generator
-
-
-        # Agent (session 12)
-    AGENT_MODEL: str = "gpt-5-mini"          # debug the loop cheaply; switch to gpt-5 for the real run
+    # Specialists (the LLM steps inside the agents)
+    AGENT_MODEL: str = "gpt-5-mini"  # cheap for development; gpt-5 for the real runs
     AGENT_REASONING_EFFORT: str = "medium"
-    AGENT_MAX_ITERATIONS: int = 10           # safety stop, on top of the loop's natural exit
 
-    LOGFIRE_TOKEN: str = ""
+    # Supervisor
+    SUPERVISOR_MODEL: str = "gpt-5-mini"  # it only picks the next agent: a small model is enough
+    SUPERVISOR_MAX_STEPS: int = 8  # brake against routing loops (4 agents + margin)
 
-        # Supervisor multi-agent graph (session 14)
-    SUPERVISOR_MODEL: str = "gpt-5-mini"        # the router only picks the next agent: a small model is enough
-    SUPERVISOR_MAX_STEPS: int = 8               # brake against routing loops (4 agents + margin)
-    HITL_CONFIDENCE_THRESHOLD: float = 0.6      # pause for human review below this confidence
-    HITL_MIN_GROUNDED_RATIO: float = 0.5        # pause if fewer components than this have a reference
-    HITL_MAX_REFERENCE_SPREAD: float = 3.0      # pause if a component's references differ more than this factor
+    # Human in the loop: pause for review if any of these is crossed
+    HITL_CONFIDENCE_THRESHOLD: float = 0.6
+    HITL_MIN_GROUNDED_RATIO: float = 0.5  # share of components with a historical reference
+    HITL_MAX_REFERENCE_SPREAD: float = 3.0  # max/min hours among a component's references
 
-
-
-    class Config:
-        env_file = ".env"
 
 @lru_cache
 def get_settings() -> Settings:

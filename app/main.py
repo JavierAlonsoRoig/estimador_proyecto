@@ -1,20 +1,16 @@
-from fastapi import FastAPI
-from app.routers import estimations, sessions
-from app.embedding_pipeline.router import router as embeddings_router
-from app.embedding_pipeline.search import router as search_router
-from app.generation.router import router as rag_router
-from app.agent.router import router as agent_router
-from uuid import uuid4
-from contextlib import asynccontextmanager
+"""FastAPI app: budget ingestion + the supervisor multi-agent estimation graph."""
 
-from app.graph.build import build_graph
-from app.graph.checkpointer import open_checkpointer
-from app.graph.router import router as graph_router
-from app.observability import configure_observability
-from app.graph.supervisor.build import build_supervisor_graph
-from app.graph.supervisor.router import router as supervisor_router
+from contextlib import asynccontextmanager
+from uuid import uuid4
+
 import structlog
-from fastapi import Request
+from fastapi import FastAPI, Request
+
+from app.embedding_pipeline.router import router as embeddings_router
+from app.graph.build import build_supervisor_graph
+from app.graph.checkpointer import open_checkpointer
+from app.graph.router import router as supervisor_router
+from app.observability import configure_observability
 
 
 @asynccontextmanager
@@ -22,17 +18,19 @@ async def lifespan(app: FastAPI):
     # Runs once at startup (before yield) and once at shutdown (after yield)
     configure_observability()
     async with open_checkpointer() as checkpointer:
-        app.state.graph = build_graph(checkpointer)
-        app.state.supervisor_graph = build_supervisor_graph(checkpointer)  # same Postgres checkpointer
+        # Compiled once; every request is a separate run thanks to its own thread_id
+        app.state.supervisor_graph = build_supervisor_graph(checkpointer)
         yield
 
 
 app = FastAPI(
-    title="Estimador CAG",
-    description="Sistema de estimación de software con arquitectura CAG",
-    version="0.1.0",
+    title="Estimador AI",
+    description="Software effort estimation with a supervisor multi-agent graph and human review",
+    version="0.14.0",
     lifespan=lifespan,
 )
+
+
 @app.middleware("http")
 async def bind_request_id(request: Request, call_next):
     # Every log line emitted while serving this request carries the same request_id
@@ -44,16 +42,10 @@ async def bind_request_id(request: Request, call_next):
     return response
 
 
-app.include_router(estimations.router)
-app.include_router(sessions.router)
 app.include_router(embeddings_router, prefix="/embeddings", tags=["embeddings"])
-app.include_router(search_router, tags=["embeddings"])
-app.include_router(agent_router, prefix="/agent", tags=["agent"])
-app.include_router(graph_router, prefix="/graph", tags=["graph"])
-app.include_router(rag_router, prefix="/rag", tags=["rag"])
 app.include_router(supervisor_router, prefix="/supervisor", tags=["supervisor"])
+
 
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
-
