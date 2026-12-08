@@ -1,0 +1,658 @@
+{
+  "transcript": "Reunión de descubrimiento — Proyecto \"ORBITA\"\nCliente: Ignacio Vilaseca (Director Técnico) y Rebeca Oyarzun (Responsable de Cumplimiento),\n        Consorcio de Estaciones Terrenas del Noroeste\nConsultor: equipo de estimación\nFecha: primera reunión, sin documentación previa\n\n[00:00:06] Consultor: Gracias por el hueco. Contadnos qué tenéis en la cabeza.\n\n[00:00:18] Ignacio: A ver, es difícil de explicar porque nosotros mismos no lo tenemos cerrado.\nOperamos estaciones terrenas de satélite. Lo que queremos es una plataforma que recoja la telemetría\nde las antenas y la distribuya. Pero con una particularidad: el enlace de distribución tiene que ir\ncifrado con distribución cuántica de claves. QKD. Tenemos ya el hardware de un fabricante suizo.\n\n[00:01:02] Consultor: ¿Habéis hecho algo parecido antes, vosotros o algún proveedor vuestro?\n\n[00:01:10] Ignacio: No. Que sepamos no lo ha hecho nadie en España con este hardware. El fabricante\nnos da un SDK en C y poco más. La documentación es... escasa.\n\n[00:01:35] Rebeca: Y hay una segunda pieza que es la que a mí me quita el sueño. Tenemos que\nenviar los partes de tráfico de las antenas a Aduanas. Y Aduanas tiene un mainframe COBOL de los\naños ochenta. La interfaz es un fichero de longitud fija por un canal que ellos llaman \"el canal\",\nque en realidad es un FTP con un formato propietario que nadie ha documentado nunca.\n\n[00:02:20] Consultor: ¿Tenéis las especificaciones de ese formato?\n\n[00:02:26] Rebeca: Tenemos un PDF escaneado de 1994. Y un contacto que se jubila en marzo.\n\n[00:03:05] Consultor: Entendido. Vamos con el tamaño. ¿Cómo de grande veis esto?\n\n[00:03:12] Ignacio: Hombre, esto es básicamente un formulario y cuatro pantallas. No nos\ncompliquemos. Yo lo veo en un par de meses con dos personas.\n\n[00:03:40] Rebeca: Ignacio, no es un formulario.\n\n[00:03:44] Ignacio: Bueno, la parte visual sí. Un panel que muestre el estado de las antenas.\n\n[00:04:10] Rebeca: Ya, pero el panel tiene que aguantar cuatrocientos mil eventos por segundo en\nlos picos de paso de satélite. Y tiene que estar certificado SOC2 porque nos lo exige el consorcio.\nY en seis idiomas, porque hay socios en Portugal, Francia y Marruecos.\n\n[00:04:48] Consultor: Cuatrocientos mil eventos por segundo cambia bastante la conversación.\n\n[00:04:55] Ignacio: Bueno, en pico. De media serán... no sé. Menos. No lo hemos medido.\n\n[00:05:30] Consultor: ¿Y el alcance está cerrado?\n\n[00:05:35] Ignacio: Cerrado, cerrado... Es que según avancemos seguro que salen cosas. El consorcio\ntiene once miembros y cada uno querrá lo suyo. Yo contaría con que crezca.\n\n[00:06:12] Consultor: Hablemos de la autenticación, que suele ser lo más previsible.\n\n[00:06:20] Rebeca: Ahí también tenemos una peculiaridad. Queremos una pantalla de login normal, sí,\npero con nuestro propio driver biométrico. Lectura de iris con unos lectores que ya tenemos\ninstalados en las salas de control, y las claves custodiadas en un HSM certificado FIPS 140-2\nnivel 3. El driver hay que escribirlo nosotros porque el fabricante cerró en 2019.\n\n[00:07:05] Consultor: O sea, una pantalla de login, pero con un driver biométrico propio y un HSM.\n\n[00:07:12] Rebeca: Exacto. Pero es solo el login, eso será rapidísimo, ¿no?\n\n[00:07:40] Ignacio: Y luego lo típico: gestión de usuarios, roles, un informe mensual. Eso ya lo\nhabréis hecho mil veces.\n\n[00:08:15] Consultor: Vale. Necesitamos revisar esto internamente antes de daros un número.\n\n[00:08:22] Ignacio: Pero una horquilla nos podéis dar hoy, ¿no? Para llevarla al comité del jueves.\n",
+  "requirements": [
+    "The system must collect telemetry from satellite ground station antennas.",
+    "The system must distribute antenna telemetry over a channel encrypted using quantum key distribution (QKD).",
+    "The system must integrate with the Swiss QKD hardware using the manufacturer's C SDK.",
+    "The system must generate and transmit fixed-length proprietary-format files to Customs via FTP to satisfy the mainframe interface requirements.",
+    "The system must produce a dashboard that displays the real-time state of antennas.",
+    "The dashboard and telemetry pipeline must support peaks of up to 400,000 events per second.",
+    "The system must support localization of the user interface into six languages.",
+    "The system must meet SOC2 certification requirements.",
+    "The system must provide a normal login screen and support biometric iris authentication via a custom biometric driver.",
+    "The system must integrate with local iris reader hardware installed in control rooms.",
+    "The system must store authentication keys in an HSM certified to FIPS 140-2 Level 3.",
+    "The platform must allow the consortium to manage users and roles (user and role management).",
+    "The system must generate a monthly operational/reporting document (monthly report).",
+    "The system must be designed to scale and be extensible to accommodate additional consortium members and per-member customizations.",
+    "The system must allow integration/deployment of a custom biometric driver developed by the client.",
+    "The Customs file export must conform to the proprietary 1994 fixed-length format supplied by Customs (using the available scanned PDF as a source specification).",
+    "The system must perform FTP transfers to the Customs \"channel\" endpoint as part of the automated reporting workflow.",
+    "The system must be able to integrate with poorly documented vendor SDKs and hardware (assume limited vendor documentation).",
+    "The authentication flow must use the HSM for custody of authentication keys during login.",
+    "The system must expose interfaces to import telemetry from existing antenna systems and distribute it to authorized recipients."
+  ],
+  "components": [
+    {
+      "name": "Antenna Telemetry Ingestion & Distribution Pipeline",
+      "category": "backend",
+      "search_query": "High-throughput telemetry ingestion and distribution system for satellite ground station antennas that exposes interfaces to import from existing antenna systems and distribute to authorized recipients; designed to handle peaks of up to 400,000 events/sec and integrate with poorly documented vendor SDKs/hardware.",
+      "requirements": [
+        "The system must collect telemetry from satellite ground station antennas.",
+        "The dashboard and telemetry pipeline must support peaks of up to 400,000 events per second.",
+        "The system must be able to integrate with poorly documented vendor SDKs and hardware (assume limited vendor documentation).",
+        "The system must expose interfaces to import telemetry from existing antenna systems and distribute it to authorized recipients."
+      ]
+    },
+    {
+      "name": "Real-time Operations Dashboard, Localization & Reporting",
+      "category": "frontend",
+      "search_query": "Real-time operations dashboard displaying antenna state, with UI localization into six languages and automated monthly operational/reporting document generation.",
+      "requirements": [
+        "The system must produce a dashboard that displays the real-time state of antennas.",
+        "The system must support localization of the user interface into six languages.",
+        "The system must generate a monthly operational/reporting document (monthly report)."
+      ]
+    },
+    {
+      "name": "Quantum Key Distribution (QKD) Integration",
+      "category": "integration",
+      "search_query": "Integrate telemetry channel encryption using quantum key distribution and connect to Swiss QKD hardware via the vendor's C SDK.",
+      "requirements": [
+        "The system must distribute antenna telemetry over a channel encrypted using quantum key distribution (QKD).",
+        "The system must integrate with the Swiss QKD hardware using the manufacturer's C SDK."
+      ]
+    },
+    {
+      "name": "Authentication, Biometric Integration & Security (HSM, SOC2)",
+      "category": "infrastructure",
+      "search_query": "Authentication subsystem providing normal login and biometric iris authentication via custom drivers and local iris hardware, using HSM (FIPS 140-2 Level 3) for key custody during login and implementing SOC2 controls.",
+      "requirements": [
+        "The system must meet SOC2 certification requirements.",
+        "The system must provide a normal login screen and support biometric iris authentication via a custom biometric driver.",
+        "The system must integrate with local iris reader hardware installed in control rooms.",
+        "The system must store authentication keys in an HSM certified to FIPS 140-2 Level 3.",
+        "The system must allow integration/deployment of a custom biometric driver developed by the client.",
+        "The authentication flow must use the HSM for custody of authentication keys during login."
+      ]
+    },
+    {
+      "name": "Customs Mainframe File Export & FTP Integration",
+      "category": "integration",
+      "search_query": "Automated generation of proprietary fixed-length 1994-format files and FTP transmission to the Customs mainframe/channel endpoint as part of reporting workflow.",
+      "requirements": [
+        "The system must generate and transmit fixed-length proprietary-format files to Customs via FTP to satisfy the mainframe interface requirements.",
+        "The Customs file export must conform to the proprietary 1994 fixed-length format supplied by Customs (using the available scanned PDF as a source specification).",
+        "The system must perform FTP transfers to the Customs \"channel\" endpoint as part of the automated reporting workflow."
+      ]
+    },
+    {
+      "name": "Consortium User & Role Management and Multi-tenant Extensibility",
+      "category": "backend",
+      "search_query": "Multi-tenant consortium platform user and role management with scalability and per-member customization support to onboard additional consortium members.",
+      "requirements": [
+        "The platform must allow the consortium to manage users and roles (user and role management).",
+        "The system must be designed to scale and be extensible to accommodate additional consortium members and per-member customizations."
+      ]
+    }
+  ],
+  "budget_matches": [
+    {
+      "component": "Antenna Telemetry Ingestion & Distribution Pipeline",
+      "chunk_id": "45",
+      "budget_id": "BUD-2024-013",
+      "reference_component": "Sensor telemetry ingestion",
+      "description": "MQTT-based ingestion of machine sensor telemetry into a time-series store, with edge buffering and out-of-order handling.",
+      "estimated_hours": 170.0,
+      "relevance": "partial",
+      "relevance_score": -3.62
+    },
+    {
+      "component": "Antenna Telemetry Ingestion & Distribution Pipeline",
+      "chunk_id": "36",
+      "budget_id": "BUD-2024-010",
+      "reference_component": "Wearable data ingestion",
+      "description": "High-volume ingestion pipeline for heart-rate, SpO2 and activity streams from wearables, with deduplication and schema validation.",
+      "estimated_hours": 180.0,
+      "relevance": "weak",
+      "relevance_score": -5.36
+    },
+    {
+      "component": "Antenna Telemetry Ingestion & Distribution Pipeline",
+      "chunk_id": "11",
+      "budget_id": "BUD-2024-003",
+      "reference_component": "Payment gateway core",
+      "description": "High-throughput payment authorization and capture service with idempotency keys, retry semantics and pluggable acquirer adapters.",
+      "estimated_hours": 220.0,
+      "relevance": "weak",
+      "relevance_score": -5.44
+    },
+    {
+      "component": "Antenna Telemetry Ingestion & Distribution Pipeline",
+      "chunk_id": "47",
+      "budget_id": "BUD-2024-013",
+      "reference_component": "SCADA dashboard integration",
+      "description": "Read-only integration with the plant SCADA system to overlay predictive alerts on existing operator dashboards.",
+      "estimated_hours": 130.0,
+      "relevance": "weak",
+      "relevance_score": -7.94
+    },
+    {
+      "component": "Antenna Telemetry Ingestion & Distribution Pipeline",
+      "chunk_id": "37",
+      "budget_id": "BUD-2024-010",
+      "reference_component": "Clinical alerting engine",
+      "description": "Threshold and trend-based alerting that escalates abnormal vitals to care teams with configurable rules per condition.",
+      "estimated_hours": 150.0,
+      "relevance": "weak",
+      "relevance_score": -7.97
+    },
+    {
+      "component": "Real-time Operations Dashboard, Localization & Reporting",
+      "chunk_id": "14",
+      "budget_id": "BUD-2024-003",
+      "reference_component": "Merchant dashboard",
+      "description": "Merchant-facing dashboard for transaction search, refunds and payout tracking.",
+      "estimated_hours": 60.0,
+      "relevance": "weak",
+      "relevance_score": -7.36
+    },
+    {
+      "component": "Real-time Operations Dashboard, Localization & Reporting",
+      "chunk_id": "51",
+      "budget_id": "BUD-2024-014",
+      "reference_component": "Operations KPI reporting",
+      "description": "Throughput, accuracy and utilization reporting with shift-level rollups.",
+      "estimated_hours": 50.0,
+      "relevance": "weak",
+      "relevance_score": -7.94
+    },
+    {
+      "component": "Real-time Operations Dashboard, Localization & Reporting",
+      "chunk_id": "12",
+      "budget_id": "BUD-2024-003",
+      "reference_component": "Real-time fraud detection",
+      "description": "Streaming fraud scoring on the authorization path using velocity rules and a gradient-boosted model served with sub-50ms latency.",
+      "estimated_hours": 200.0,
+      "relevance": "weak",
+      "relevance_score": -8.82
+    },
+    {
+      "component": "Real-time Operations Dashboard, Localization & Reporting",
+      "chunk_id": "28",
+      "budget_id": "BUD-2024-007",
+      "reference_component": "Real-time inventory sync",
+      "description": "Near-real-time inventory synchronization from store systems with out-of-stock substitution suggestions.",
+      "estimated_hours": 120.0,
+      "relevance": "weak",
+      "relevance_score": -9.09
+    },
+    {
+      "component": "Real-time Operations Dashboard, Localization & Reporting",
+      "chunk_id": "47",
+      "budget_id": "BUD-2024-013",
+      "reference_component": "SCADA dashboard integration",
+      "description": "Read-only integration with the plant SCADA system to overlay predictive alerts on existing operator dashboards.",
+      "estimated_hours": 130.0,
+      "relevance": "weak",
+      "relevance_score": -9.16
+    },
+    {
+      "component": "Quantum Key Distribution (QKD) Integration",
+      "chunk_id": "47",
+      "budget_id": "BUD-2024-013",
+      "reference_component": "SCADA dashboard integration",
+      "description": "Read-only integration with the plant SCADA system to overlay predictive alerts on existing operator dashboards.",
+      "estimated_hours": 130.0,
+      "relevance": "weak",
+      "relevance_score": -8.81
+    },
+    {
+      "component": "Quantum Key Distribution (QKD) Integration",
+      "chunk_id": "45",
+      "budget_id": "BUD-2024-013",
+      "reference_component": "Sensor telemetry ingestion",
+      "description": "MQTT-based ingestion of machine sensor telemetry into a time-series store, with edge buffering and out-of-order handling.",
+      "estimated_hours": 170.0,
+      "relevance": "weak",
+      "relevance_score": -9.04
+    },
+    {
+      "component": "Quantum Key Distribution (QKD) Integration",
+      "chunk_id": "32",
+      "budget_id": "BUD-2024-009",
+      "reference_component": "FHIR integration layer",
+      "description": "HL7 FHIR R4 integration that maps internal patient and encounter records to the hospital EHR, with terminology mapping and audit logging.",
+      "estimated_hours": 190.0,
+      "relevance": "weak",
+      "relevance_score": -9.59
+    },
+    {
+      "component": "Quantum Key Distribution (QKD) Integration",
+      "chunk_id": "35",
+      "budget_id": "BUD-2024-009",
+      "reference_component": "Consent and audit module",
+      "description": "GDPR-aligned consent capture and immutable access audit trail for protected health information.",
+      "estimated_hours": 60.0,
+      "relevance": "weak",
+      "relevance_score": -9.74
+    },
+    {
+      "component": "Quantum Key Distribution (QKD) Integration",
+      "chunk_id": "34",
+      "budget_id": "BUD-2024-009",
+      "reference_component": "Telemedicine video sessions",
+      "description": "WebRTC-based video consultation with waiting room, in-call notes and secure recording consent handling.",
+      "estimated_hours": 160.0,
+      "relevance": "weak",
+      "relevance_score": -9.81
+    },
+    {
+      "component": "Authentication, Biometric Integration & Security (HSM, SOC2)",
+      "chunk_id": "6",
+      "budget_id": "BUD-2024-001",
+      "reference_component": "Push and email notifications",
+      "description": "Event-driven notifications for transaction alerts and security events delivered via APNs/FCM and transactional email.",
+      "estimated_hours": 60.0,
+      "relevance": "weak",
+      "relevance_score": -8.71
+    },
+    {
+      "component": "Authentication, Biometric Integration & Security (HSM, SOC2)",
+      "chunk_id": "3",
+      "budget_id": "BUD-2024-001",
+      "reference_component": "OAuth 2.0 authentication backend",
+      "description": "Implementation of OAuth 2.0 flows (authorization code, refresh token) with JWT-based session management, multi-tenant token isolation, and rate limiting per client.",
+      "estimated_hours": 120.0,
+      "relevance": "weak",
+      "relevance_score": -8.71
+    },
+    {
+      "component": "Authentication, Biometric Integration & Security (HSM, SOC2)",
+      "chunk_id": "57",
+      "budget_id": "BUD-2024-017",
+      "reference_component": "Login page",
+      "description": "Email and password login.",
+      "estimated_hours": 16.0,
+      "relevance": "weak",
+      "relevance_score": -8.89
+    },
+    {
+      "component": "Authentication, Biometric Integration & Security (HSM, SOC2)",
+      "chunk_id": "5",
+      "budget_id": "BUD-2024-001",
+      "reference_component": "Transaction ledger service",
+      "description": "Double-entry transaction ledger with idempotent writes, daily reconciliation jobs and an audit trail of every balance change.",
+      "estimated_hours": 140.0,
+      "relevance": "weak",
+      "relevance_score": -9.05
+    },
+    {
+      "component": "Authentication, Biometric Integration & Security (HSM, SOC2)",
+      "chunk_id": "52",
+      "budget_id": "BUD-2024-015",
+      "reference_component": "Smart meter data pipeline",
+      "description": "Ingestion and validation of smart-meter interval data at scale, with gap filling and unit normalization.",
+      "estimated_hours": 200.0,
+      "relevance": "weak",
+      "relevance_score": -9.11
+    },
+    {
+      "component": "Customs Mainframe File Export & FTP Integration",
+      "chunk_id": "10",
+      "budget_id": "BUD-2024-002",
+      "reference_component": "Regulatory reporting export",
+      "description": "Scheduled export of portfolio metrics and delinquency reports in regulator-mandated formats.",
+      "estimated_hours": 60.0,
+      "relevance": "weak",
+      "relevance_score": -7.81
+    },
+    {
+      "component": "Customs Mainframe File Export & FTP Integration",
+      "chunk_id": "8",
+      "budget_id": "BUD-2024-002",
+      "reference_component": "Loan origination workflow",
+      "description": "Configurable application workflow with KYC checks, document upload, underwriting queue and automatic decisioning thresholds.",
+      "estimated_hours": 180.0,
+      "relevance": "weak",
+      "relevance_score": -8.63
+    },
+    {
+      "component": "Customs Mainframe File Export & FTP Integration",
+      "chunk_id": "56",
+      "budget_id": "BUD-2024-016",
+      "reference_component": "Anti-corruption layer to legacy channels",
+      "description": "Adapter layer that translates between the new domain events and the legacy SOAP and fixed-width message formats still used by the branch terminals and ATM network, isolating the new services from decades of accreted message quirks.",
+      "estimated_hours": 200.0,
+      "relevance": "weak",
+      "relevance_score": -8.7
+    },
+    {
+      "component": "Customs Mainframe File Export & FTP Integration",
+      "chunk_id": "51",
+      "budget_id": "BUD-2024-014",
+      "reference_component": "Operations KPI reporting",
+      "description": "Throughput, accuracy and utilization reporting with shift-level rollups.",
+      "estimated_hours": 50.0,
+      "relevance": "weak",
+      "relevance_score": -8.74
+    },
+    {
+      "component": "Customs Mainframe File Export & FTP Integration",
+      "chunk_id": "29",
+      "budget_id": "BUD-2024-008",
+      "reference_component": "Returns portal",
+      "description": "Self-service returns portal with label generation, reason capture and automatic restock or resale routing.",
+      "estimated_hours": 140.0,
+      "relevance": "weak",
+      "relevance_score": -9.49
+    },
+    {
+      "component": "Consortium User & Role Management and Multi-tenant Extensibility",
+      "chunk_id": "3",
+      "budget_id": "BUD-2024-001",
+      "reference_component": "OAuth 2.0 authentication backend",
+      "description": "Implementation of OAuth 2.0 flows (authorization code, refresh token) with JWT-based session management, multi-tenant token isolation, and rate limiting per client.",
+      "estimated_hours": 120.0,
+      "relevance": "weak",
+      "relevance_score": -6.22
+    },
+    {
+      "component": "Consortium User & Role Management and Multi-tenant Extensibility",
+      "chunk_id": "22",
+      "budget_id": "BUD-2024-006",
+      "reference_component": "Vendor onboarding and KYC",
+      "description": "Vendor self-service onboarding with identity verification, payout account setup and a manual review queue.",
+      "estimated_hours": 130.0,
+      "relevance": "weak",
+      "relevance_score": -6.32
+    },
+    {
+      "component": "Consortium User & Role Management and Multi-tenant Extensibility",
+      "chunk_id": "23",
+      "budget_id": "BUD-2024-006",
+      "reference_component": "Split order management",
+      "description": "Order splitting across vendors, per-vendor fulfillment state machines and customer-facing consolidated order tracking.",
+      "estimated_hours": 170.0,
+      "relevance": "weak",
+      "relevance_score": -8.12
+    },
+    {
+      "component": "Consortium User & Role Management and Multi-tenant Extensibility",
+      "chunk_id": "17",
+      "budget_id": "BUD-2024-004",
+      "reference_component": "Client onboarding and risk profiling",
+      "description": "Questionnaire-driven risk profiling that maps a client to a model portfolio and persists the suitability record.",
+      "estimated_hours": 80.0,
+      "relevance": "weak",
+      "relevance_score": -8.23
+    },
+    {
+      "component": "Consortium User & Role Management and Multi-tenant Extensibility",
+      "chunk_id": "48",
+      "budget_id": "BUD-2024-014",
+      "reference_component": "Warehouse management core",
+      "description": "Inventory, putaway and picking management with wave planning and barcode/RFID scanning support.",
+      "estimated_hours": 220.0,
+      "relevance": "weak",
+      "relevance_score": -8.98
+    }
+  ],
+  "estimate": {
+    "components": [
+      {
+        "name": "Antenna Telemetry Ingestion & Distribution Pipeline",
+        "reference_count": 1,
+        "reference_median_hours": 170.0,
+        "estimated_hours": 195.5,
+        "source_ids": [
+          "45"
+        ],
+        "unbudgeted": false
+      },
+      {
+        "name": "Real-time Operations Dashboard, Localization & Reporting",
+        "reference_count": 0,
+        "reference_median_hours": 0.0,
+        "estimated_hours": 100.0,
+        "source_ids": [],
+        "unbudgeted": false,
+        "adjusted_by_human": true
+      },
+      {
+        "name": "Quantum Key Distribution (QKD) Integration",
+        "reference_count": 0,
+        "reference_median_hours": 0.0,
+        "estimated_hours": 150.0,
+        "source_ids": [],
+        "unbudgeted": false,
+        "adjusted_by_human": true
+      },
+      {
+        "name": "Authentication, Biometric Integration & Security (HSM, SOC2)",
+        "reference_count": 0,
+        "reference_median_hours": 0.0,
+        "estimated_hours": 90.0,
+        "source_ids": [],
+        "unbudgeted": false,
+        "adjusted_by_human": true
+      },
+      {
+        "name": "Customs Mainframe File Export & FTP Integration",
+        "reference_count": 0,
+        "reference_median_hours": 0.0,
+        "estimated_hours": 360.0,
+        "source_ids": [],
+        "unbudgeted": false,
+        "adjusted_by_human": true
+      },
+      {
+        "name": "Consortium User & Role Management and Multi-tenant Extensibility",
+        "reference_count": 0,
+        "reference_median_hours": 0.0,
+        "estimated_hours": 50.0,
+        "source_ids": [],
+        "unbudgeted": false,
+        "adjusted_by_human": true
+      }
+    ],
+    "contingency_factor": 0.15,
+    "total_hours": 945.5,
+    "summary": "total=195.5h across 6 components; unbudgeted: Real-time Operations Dashboard, Localization & Reporting, Quantum Key Distribution (QKD) Integration, Authentication, Biometric Integration & Security (HSM, SOC2), Customs Mainframe File Export & FTP Integration, Consortium User & Role Management and Multi-tenant Extensibility",
+    "warnings": [],
+    "selections": [
+      {
+        "component": "Antenna Telemetry Ingestion & Distribution Pipeline",
+        "source_ids": [
+          "45"
+        ],
+        "reason": "Item 45 ('Sensor telemetry ingestion') directly matches core ingestion concerns (MQTT ingestion, edge buffering and out-of-order handling) and is the only non-weak historical item covering high-throughput sensor/telemetry ingestion; it therefore provides a valid reference for the pipeline design and architecture."
+      },
+      {
+        "component": "Real-time Operations Dashboard, Localization & Reporting",
+        "source_ids": [],
+        "reason": "All found historical items are labeled weak and/or do not cover the combined scope of a localized real-time antenna dashboard plus monthly reporting, so no suitable non-weak reference exists."
+      },
+      {
+        "component": "Quantum Key Distribution (QKD) Integration",
+        "source_ids": [],
+        "reason": "No non-weak historical items match integration with vendor C SDKs or QKD encryption channels; therefore nothing from the search is an appropriate reference."
+      },
+      {
+        "component": "Authentication, Biometric Integration & Security (HSM, SOC2)",
+        "source_ids": [],
+        "reason": "All candidate items are weak and none cover the combination of SOC2, FIPS 140-2 L3 HSM custody and custom biometric driver/iris hardware integration, so there is no valid historical reference."
+      },
+      {
+        "component": "Customs Mainframe File Export & FTP Integration",
+        "source_ids": [],
+        "reason": "Available historical items are weak or focused on different regulatory/legacy adapters and none explicitly implement fixed-length 1994-format mainframe exports with automated FTP transfers, so no non-weak match exists."
+      },
+      {
+        "component": "Consortium User & Role Management and Multi-tenant Extensibility",
+        "source_ids": [],
+        "reason": "Candidates are marked weak and do not sufficiently cover consortium-scoped user/role management and extensible multi-tenant customization; therefore no suitable non-weak historical item is available."
+      }
+    ],
+    "ignored_overrides": [],
+    "status": "validated",
+    "review_reasons": [
+      "confidence 0.1 is below the 0.6 threshold",
+      "only 17% of the components have a historical precedent (minimum 50%): Real-time Operations Dashboard, Localization & Reporting, Quantum Key Distribution (QKD) Integration, Authentication, Biometric Integration & Security (HSM, SOC2), Customs Mainframe File Export & FTP Integration, Consortium User & Role Management and Multi-tenant Extensibility"
+    ],
+    "human_decision": {
+      "action": "adjust",
+      "note": "500",
+      "hours_overrides": {
+        "Real-time Operations Dashboard, Localization & Reporting": 100.0,
+        "Quantum Key Distribution (QKD) Integration": 150.0,
+        "Authentication, Biometric Integration & Security (HSM, SOC2)": 90.0,
+        "Customs Mainframe File Export & FTP Integration": 360.0,
+        "Consortium User & Role Management and Multi-tenant Extensibility": 50.0
+      }
+    }
+  },
+  "status": "validated",
+  "errors": [],
+  "validation": {
+    "confidence": 0.1,
+    "grounded_ratio": 0.17,
+    "unbudgeted": [
+      "Real-time Operations Dashboard, Localization & Reporting",
+      "Quantum Key Distribution (QKD) Integration",
+      "Authentication, Biometric Integration & Security (HSM, SOC2)",
+      "Customs Mainframe File Export & FTP Integration",
+      "Consortium User & Role Management and Multi-tenant Extensibility"
+    ],
+    "wide_range": [],
+    "issues": [
+      "'Real-time Operations Dashboard, Localization & Reporting' has no historical reference",
+      "'Quantum Key Distribution (QKD) Integration' has no historical reference",
+      "'Authentication, Biometric Integration & Security (HSM, SOC2)' has no historical reference",
+      "'Customs Mainframe File Export & FTP Integration' has no historical reference",
+      "'Consortium User & Role Management and Multi-tenant Extensibility' has no historical reference"
+    ]
+  },
+  "confidence": 0.1,
+  "supervisor_steps": 5,
+  "completed_agents": [
+    "requirements_extractor",
+    "budget_searcher",
+    "estimate_generator",
+    "coherence_validator"
+  ],
+  "routing_history": [
+    {
+      "step": 0,
+      "next_agent": "requirements_extractor",
+      "reason": "No specialists have acted yet and the first required step is to turn the provided transcript into clear requirements and components, which the requirements_extractor needs the transcript to perform.",
+      "source": "llm"
+    },
+    {
+      "step": 1,
+      "next_agent": "budget_searcher",
+      "reason": "The transcript has been converted into requirements and a detailed list of components, so the budget_searcher can now look up historical budget items for each component.",
+      "source": "llm"
+    },
+    {
+      "step": 2,
+      "next_agent": "estimate_generator",
+      "reason": "The requirements, components, and historical budget matches are available from the previous steps, so the estimate_generator should now select references and compute the hours for each component.",
+      "source": "llm"
+    },
+    {
+      "step": 3,
+      "next_agent": "coherence_validator",
+      "reason": "We have a generated estimate (195.5h) with five unbudgeted components and need a validation pass to check consistency, completeness, and compute confidence before finalizing.",
+      "source": "llm"
+    },
+    {
+      "step": 4,
+      "next_agent": "finish",
+      "reason": "All specialists have acted and the estimate has a validation result (albeit low confidence with issues), so the next step is to hand the validated estimate to finish for final review.",
+      "source": "llm"
+    }
+  ],
+  "agent_actions": [
+    {
+      "agent": "requirements_extractor",
+      "action": "llm:extract_requirements",
+      "outcome": "ok",
+      "summary": "20 requirements"
+    },
+    {
+      "agent": "requirements_extractor",
+      "action": "llm:classify_components",
+      "outcome": "ok",
+      "summary": "6 components: Antenna Telemetry Ingestion & Distribution Pipeline, Real-time Operations Dashboard, Localization & Reporting, Quantum Key Distribution (QKD) Integration, Authentication, Biometric Integration & Security (HSM, SOC2), Customs Mainframe File Export & FTP Integration, Consortium User & Role Management and Multi-tenant Extensibility"
+    },
+    {
+      "agent": "budget_searcher",
+      "action": "tool:search_budgets",
+      "outcome": "ok",
+      "summary": "'Antenna Telemetry Ingestion & Distribution Pipeline': 5 items (0 strong, 1 partial)"
+    },
+    {
+      "agent": "budget_searcher",
+      "action": "tool:search_budgets",
+      "outcome": "ok",
+      "summary": "'Real-time Operations Dashboard, Localization & Reporting': 5 items (0 strong, 0 partial)"
+    },
+    {
+      "agent": "budget_searcher",
+      "action": "tool:search_budgets",
+      "outcome": "ok",
+      "summary": "'Quantum Key Distribution (QKD) Integration': 5 items (0 strong, 0 partial)"
+    },
+    {
+      "agent": "budget_searcher",
+      "action": "tool:search_budgets",
+      "outcome": "ok",
+      "summary": "'Authentication, Biometric Integration & Security (HSM, SOC2)': 5 items (0 strong, 0 partial)"
+    },
+    {
+      "agent": "budget_searcher",
+      "action": "tool:search_budgets",
+      "outcome": "ok",
+      "summary": "'Customs Mainframe File Export & FTP Integration': 5 items (0 strong, 0 partial)"
+    },
+    {
+      "agent": "budget_searcher",
+      "action": "tool:search_budgets",
+      "outcome": "ok",
+      "summary": "'Consortium User & Role Management and Multi-tenant Extensibility': 5 items (0 strong, 0 partial)"
+    },
+    {
+      "agent": "estimate_generator",
+      "action": "llm:select_references",
+      "outcome": "ok",
+      "summary": "6 selections"
+    },
+    {
+      "agent": "estimate_generator",
+      "action": "tool:calculate_estimate",
+      "outcome": "ok",
+      "summary": "total=195.5h across 6 components; unbudgeted: Real-time Operations Dashboard, Localization & Reporting, Quantum Key Distribution (QKD) Integration, Authentication, Biometric Integration & Security (HSM, SOC2), Customs Mainframe File Export & FTP Integration, Consortium User & Role Management and Multi-tenant Extensibility"
+    },
+    {
+      "agent": "coherence_validator",
+      "action": "tool:validate_estimate",
+      "outcome": "ok",
+      "summary": "confidence=0.1 grounded=0.17 issues=5"
+    },
+    {
+      "agent": "human",
+      "action": "review:adjust",
+      "outcome": "ok",
+      "summary": "500"
+    }
+  ],
+  "review": {
+    "triggered": true,
+    "reasons": [
+      "confidence 0.1 is below the 0.6 threshold",
+      "only 17% of the components have a historical precedent (minimum 50%): Real-time Operations Dashboard, Localization & Reporting, Quantum Key Distribution (QKD) Integration, Authentication, Biometric Integration & Security (HSM, SOC2), Customs Mainframe File Export & FTP Integration, Consortium User & Role Management and Multi-tenant Extensibility"
+    ]
+  },
+  "human_decision": {
+    "action": "adjust",
+    "note": "500",
+    "hours_overrides": {
+      "Real-time Operations Dashboard, Localization & Reporting": 100.0,
+      "Quantum Key Distribution (QKD) Integration": 150.0,
+      "Authentication, Biometric Integration & Security (HSM, SOC2)": 90.0,
+      "Customs Mainframe File Export & FTP Integration": 360.0,
+      "Consortium User & Role Management and Multi-tenant Extensibility": 50.0
+    }
+  }
+}
