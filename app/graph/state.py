@@ -3,6 +3,7 @@
 import operator
 from typing import Annotated, Literal, TypedDict
 
+status: Literal["validated", "needs_review", "rejected"] | None
 
 class Component(TypedDict):
     name: str

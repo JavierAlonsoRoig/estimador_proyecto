@@ -256,6 +256,46 @@ def calculate_estimate(components: list[dict[str, Any]]) -> dict[str, Any]:
         "warnings": warnings,
     }
 
+def validate_estimate(estimate: dict[str, Any], budget_matches: list[dict[str, Any]]) -> dict[str, Any]:
+    """Deterministic checks on an estimate. Writes facts (confidence, issues), never a verdict."""
+    settings = get_settings()
+    by_key = {(match["component"], match["chunk_id"]): match for match in budget_matches}
+
+    scores: list[float] = []
+    issues: list[str] = list(estimate.get("warnings", []))  # e.g. the same reference used twice
+    unbudgeted: list[str] = []
+    wide_range: list[str] = []
+    for component in estimate["components"]:
+        if component["unbudgeted"]:
+            scores.append(0.0)
+            unbudgeted.append(component["name"])
+            issues.append(f"'{component['name']}' has no historical reference")
+            continue
+        references = [by_key[(component["name"], source_id)] for source_id in component["source_ids"]]
+        # A close match is worth more than a related-but-different one
+        scores.append(1.0 if any(ref["relevance"] == "strong" for ref in references) else 0.6)
+        hours = [ref["estimated_hours"] for ref in references]
+        if len(hours) > 1 and max(hours) > settings.HITL_MAX_REFERENCE_SPREAD * min(hours):
+            wide_range.append(component["name"])
+            issues.append(
+                f"'{component['name']}' references range from {min(hours)}h to {max(hours)}h: "
+                "the historical range is too wide to trust the median"
+            )
+
+    total_components = len(estimate["components"])
+    grounded_ratio = round((total_components - len(unbudgeted)) / total_components, 2) if total_components else 0.0
+    mean_score = sum(scores) / len(scores) if scores else 0.0
+    confidence = round(max(0.0, min(1.0, mean_score - 0.1 * len(estimate.get("warnings", [])))), 2)
+
+    logger.info("tool_validate_estimate", confidence=confidence, grounded_ratio=grounded_ratio, issues=len(issues))
+    return {
+        "confidence": confidence,
+        "grounded_ratio": grounded_ratio,
+        "unbudgeted": unbudgeted,
+        "wide_range": wide_range,
+        "issues": issues,
+    }
+
 class ToolExecutor:
     """Dispatch a model's tool call to its implementation. Errors go back to the model as data."""
 

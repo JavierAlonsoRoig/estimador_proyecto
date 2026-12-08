@@ -33,6 +33,13 @@ class Settings(BaseSettings):
 
     LOGFIRE_TOKEN: str = ""
 
+        # Supervisor multi-agent graph (session 14)
+    SUPERVISOR_MODEL: str = "gpt-5-mini"        # the router only picks the next agent: a small model is enough
+    SUPERVISOR_MAX_STEPS: int = 8               # brake against routing loops (4 agents + margin)
+    HITL_CONFIDENCE_THRESHOLD: float = 0.6      # pause for human review below this confidence
+    HITL_MIN_GROUNDED_RATIO: float = 0.5        # pause if fewer components than this have a reference
+    HITL_MAX_REFERENCE_SPREAD: float = 3.0      # pause if a component's references differ more than this factor
+
 
 
     class Config:

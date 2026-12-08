@@ -1,96 +1,96 @@
 {
   "transcript": "Reunión de descubrimiento — Proyecto \"Backend de autenticación\"\nCliente: Marta Ledesma (CTO, NeoPagos)\nConsultor: equipo de estimación\nFecha: reunión inicial\n\n[00:00:10] Consultor: Gracias por el tiempo, Marta. Cuéntanos qué necesitáis y para cuándo.\n\n[00:00:22] Marta: Vamos al grano. Somos una fintech y necesitamos construir el backend de\nautenticación de nuestra plataforma. Es una sola pieza, pero tiene que estar impecable porque nos\nla juega el regulador.\n\n[00:00:48] Consultor: Perfecto. ¿Qué alcance tiene esa autenticación?\n\n[00:00:55] Marta: OAuth 2.0 bien hecho: authorization code flow y refresh tokens, con sesiones\ngestionadas por JWT. Somos multi-tenant, así que el aislamiento de tokens por cliente es crítico,\ny queremos rate limiting por cliente desde el día uno.\n\n[00:01:40] Consultor: ¿Tecnología en casa?\n\n[00:01:45] Marta: El equipo es de Ruby on Rails sobre PostgreSQL, y Redis para cachés y colas.\nPreferimos seguir con eso.\n\n[00:02:10] Consultor: Entendido. Un único componente: el backend de autenticación OAuth 2.0 con\nJWT, multi-tenant y rate limiting, sobre Rails y Postgres.\n\n[00:02:20] Marta: Exacto. No hay más piezas en esta fase. Si me pasáis una estimación de esfuerzo\nesta semana, arrancamos. Gracias.",
   "requirements": [
-    "The system must implement an OAuth 2.0 authorization server supporting the authorization code grant flow.",
-    "The system must support refresh tokens for obtaining new access tokens.",
-    "User sessions must be represented and managed using JWTs.",
-    "The implementation must ensure strict token isolation so that tokens issued for one tenant/client cannot be used for another.",
-    "The system must enforce per-client (per-tenant) rate limiting from day one.",
-    "The solution must be implemented using Ruby on Rails as the primary application framework.",
-    "PostgreSQL must be used as the primary persistent datastore.",
-    "Redis must be used for caching and background job/queue processing.",
-    "The OAuth 2.0 implementation must be standards-compliant and correctly implemented.",
-    "This project phase is limited in scope to a single backend authentication component.",
-    "The implementation must meet regulator expectations and be production-grade for compliance purposes.",
-    "Issued JWTs must include a tenant/client identifier to support multi-tenant isolation."
+    "Implement an OAuth 2.0 authentication backend that adheres to the OAuth 2.0 specification.",
+    "Support the authorization code grant flow.",
+    "Issue and manage refresh tokens.",
+    "Manage sessions using JSON Web Tokens (JWTs).",
+    "Provide tenant-scoped isolation so tokens and session data are strictly isolated per client.",
+    "Enforce per-client rate limiting from day one.",
+    "Deliver the authentication functionality as a single backend component (no additional components in this phase).",
+    "Implement the service using Ruby on Rails.",
+    "Use PostgreSQL as the primary persistent datastore.",
+    "Use Redis for caching and background job queuing.",
+    "Ensure the authentication backend meets regulatory and high-security expectations required by the regulator.",
+    "Provide auditable authentication and token-related logging suitable for regulatory scrutiny."
   ],
   "components": [
     {
-      "name": "OAuth 2.0 Authorization Server (backend authentication component)",
+      "name": "OAuth 2.0 authentication backend (authorization server)",
       "category": "backend",
-      "search_query": "Authorization server providing OAuth 2.0 authorization code grant and refresh token support, JWT-based user sessions containing tenant/client identifiers, strict tenant/client isolation, per-client/tenant rate limiting, standards-compliant and production-grade for regulatory compliance.",
+      "search_query": "OAuth 2.0 authorization server providing authorization code grant, refresh token lifecycle management, JWT-based session handling, tenant-scoped token/session isolation, per-client rate limiting, and auditable authentication and token logging suitable for regulatory/high-security environments.",
       "requirements": [
-        "The system must implement an OAuth 2.0 authorization server supporting the authorization code grant flow.",
-        "The system must support refresh tokens for obtaining new access tokens.",
-        "User sessions must be represented and managed using JWTs.",
-        "The implementation must ensure strict token isolation so that tokens issued for one tenant/client cannot be used for another.",
-        "The system must enforce per-client (per-tenant) rate limiting from day one.",
-        "The solution must be implemented using Ruby on Rails as the primary application framework.",
-        "PostgreSQL must be used as the primary persistent datastore.",
-        "Redis must be used for caching and background job/queue processing.",
-        "The OAuth 2.0 implementation must be standards-compliant and correctly implemented.",
-        "This project phase is limited in scope to a single backend authentication component.",
-        "The implementation must meet regulator expectations and be production-grade for compliance purposes.",
-        "Issued JWTs must include a tenant/client identifier to support multi-tenant isolation."
+        "Implement an OAuth 2.0 authentication backend that adheres to the OAuth 2.0 specification.",
+        "Support the authorization code grant flow.",
+        "Issue and manage refresh tokens.",
+        "Manage sessions using JSON Web Tokens (JWTs).",
+        "Provide tenant-scoped isolation so tokens and session data are strictly isolated per client.",
+        "Enforce per-client rate limiting from day one.",
+        "Deliver the authentication functionality as a single backend component (no additional components in this phase).",
+        "Implement the service using Ruby on Rails.",
+        "Use PostgreSQL as the primary persistent datastore.",
+        "Use Redis for caching and background job queuing.",
+        "Ensure the authentication backend meets regulatory and high-security expectations required by the regulator.",
+        "Provide auditable authentication and token-related logging suitable for regulatory scrutiny."
       ]
     }
   ],
   "budget_matches": [
     {
-      "component": "OAuth 2.0 Authorization Server (backend authentication component)",
+      "component": "OAuth 2.0 authentication backend (authorization server)",
       "chunk_id": "3",
       "budget_id": "BUD-2024-001",
       "reference_component": "OAuth 2.0 authentication backend",
       "description": "Implementation of OAuth 2.0 flows (authorization code, refresh token) with JWT-based session management, multi-tenant token isolation, and rate limiting per client.",
       "estimated_hours": 120.0,
       "relevance": "strong",
-      "relevance_score": 4.39
+      "relevance_score": 4.59
     },
     {
-      "component": "OAuth 2.0 Authorization Server (backend authentication component)",
-      "chunk_id": "5",
-      "budget_id": "BUD-2024-001",
-      "reference_component": "Transaction ledger service",
-      "description": "Double-entry transaction ledger with idempotent writes, daily reconciliation jobs and an audit trail of every balance change.",
-      "estimated_hours": 140.0,
-      "relevance": "partial",
-      "relevance_score": -3.14
-    },
-    {
-      "component": "OAuth 2.0 Authorization Server (backend authentication component)",
+      "component": "OAuth 2.0 authentication backend (authorization server)",
       "chunk_id": "4",
       "budget_id": "BUD-2024-001",
       "reference_component": "PSD2 open banking connectors",
       "description": "Account information and payment initiation endpoints compliant with PSD2/Berlin Group, including strong customer authentication (SCA) and consent management.",
       "estimated_hours": 160.0,
       "relevance": "partial",
-      "relevance_score": -3.24
+      "relevance_score": -3.42
     },
     {
-      "component": "OAuth 2.0 Authorization Server (backend authentication component)",
+      "component": "OAuth 2.0 authentication backend (authorization server)",
+      "chunk_id": "5",
+      "budget_id": "BUD-2024-001",
+      "reference_component": "Transaction ledger service",
+      "description": "Double-entry transaction ledger with idempotent writes, daily reconciliation jobs and an audit trail of every balance change.",
+      "estimated_hours": 140.0,
+      "relevance": "partial",
+      "relevance_score": -3.44
+    },
+    {
+      "component": "OAuth 2.0 authentication backend (authorization server)",
       "chunk_id": "6",
       "budget_id": "BUD-2024-001",
       "reference_component": "Push and email notifications",
       "description": "Event-driven notifications for transaction alerts and security events delivered via APNs/FCM and transactional email.",
       "estimated_hours": 60.0,
       "relevance": "partial",
-      "relevance_score": -3.29
+      "relevance_score": -3.54
     },
     {
-      "component": "OAuth 2.0 Authorization Server (backend authentication component)",
+      "component": "OAuth 2.0 authentication backend (authorization server)",
       "chunk_id": "11",
       "budget_id": "BUD-2024-003",
       "reference_component": "Payment gateway core",
       "description": "High-throughput payment authorization and capture service with idempotency keys, retry semantics and pluggable acquirer adapters.",
       "estimated_hours": 220.0,
       "relevance": "weak",
-      "relevance_score": -7.04
+      "relevance_score": -7.8
     }
   ],
   "estimate": {
     "components": [
       {
-        "name": "OAuth 2.0 Authorization Server (backend authentication component)",
+        "name": "OAuth 2.0 authentication backend (authorization server)",
         "reference_count": 1,
         "reference_median_hours": 120.0,
         "estimated_hours": 138.0,
@@ -106,11 +106,11 @@
     "warnings": [],
     "selections": [
       {
-        "component": "OAuth 2.0 Authorization Server (backend authentication component)",
+        "component": "OAuth 2.0 authentication backend (authorization server)",
         "source_ids": [
           "3"
         ],
-        "reason": "Historical item 3 (“OAuth 2.0 authentication backend”) directly implements the authorization code and refresh flows, JWT-based session management, multi-tenant token isolation, and per-client rate limiting—matching the component's functional, isolation and production/compliance requirements, so it is an appropriate reference for estimation."
+        "reason": "Historical item id=3 explicitly matches the core scope—authorization code flow, refresh token handling, JWT session management, tenant-scoped token isolation, and per-client rate limiting—so it is a direct, valid reference for this OAuth 2.0 backend; stack-specific details (Rails/Postgres/Redis) and regulatory/auditable logging can be implemented within the same functional estimate."
       }
     ],
     "status": "validated",

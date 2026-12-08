@@ -107,6 +107,10 @@ async def extract_requirements(state: EstimationState, runtime: Runtime[GraphCon
 async def classify_components(state: EstimationState, runtime: Runtime[GraphContext]) -> dict:
     requirements_text = "\n".join(f"- {requirement}" for requirement in state["requirements"])
     plan = await _parse(runtime.context, CLASSIFY_COMPONENTS_PROMPT, requirements_text, ComponentPlan)
+        
+    # The LLM sometimes echoes the input format ("- requirement"); keep only the requirement text
+    for draft in plan.components:
+        draft.requirements = [requirement.strip().removeprefix("- ").strip() for requirement in draft.requirements]
     components: list[Component] = [draft.model_dump() for draft in plan.components]
 
     errors: list[str] = []
@@ -203,6 +207,38 @@ async def generate_estimate(state: EstimationState, runtime: Runtime[GraphContex
     estimate["selections"] = [selection.model_dump() for selection in selected.selections]
     logger.info("node_generate_estimate", total_hours=estimate["total_hours"])
     return {"estimate": estimate, "errors": errors}
+
+def build_calculator_input(
+    state: EstimationState, selections: list[ReferenceSelection]
+) -> tuple[list[dict], list[str]]:
+    """Turn the ids the LLM chose into calculate_estimate input. Hours come from budget_matches, never from the LLM."""
+    selection_by_component = {selection.component: selection for selection in selections}
+    errors: list[str] = []
+    calculator_input = []
+    for component in state["components"]:
+        candidates = {match["chunk_id"]: match for match in state["budget_matches"] if match["component"] == component["name"]}
+        selection = selection_by_component.get(component["name"])
+        if selection is None:
+            errors.append(f"generate_estimate: the LLM returned no selection for '{component['name']}'")
+            chosen_ids: list[str] = []
+        else:
+            # The LLM sometimes echoes the input format ("id=23"); keep only the bare id
+            cited_ids = [source_id.strip().removeprefix("id=") for source_id in selection.source_ids]
+            chosen_ids = [source_id for source_id in cited_ids if source_id in candidates]
+            unknown_ids = [source_id for source_id in cited_ids if source_id not in candidates]
+            if unknown_ids:
+                errors.append(
+                    f"generate_estimate: '{component['name']}' cited ids not found for it (dropped): {unknown_ids}"
+                )
+        calculator_input.append(
+            {
+                "name": component["name"],
+                "reference_amounts": [candidates[source_id]["estimated_hours"] for source_id in chosen_ids],
+                "source_ids": chosen_ids,
+            }
+        )
+    return calculator_input, errors
+
 
 @logfire.instrument("node validate_and_consolidate", extract_args=False)
 def validate_and_consolidate(state: EstimationState) -> dict:
