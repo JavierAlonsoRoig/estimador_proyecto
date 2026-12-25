@@ -7,7 +7,7 @@
             "request": "launch",
             "module": "uvicorn",
             "args": ["app.main:app", "--reload"],
-            "cwd": "${workspaceFolder}",
+            "cwd": "${workspaceFolder}/ai-service",
             "justMyCode": false,
             "console": "integratedTerminal"
         },
@@ -15,9 +15,9 @@
             "name": "Supervisor: run_supervisor.py",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/scripts/run_supervisor.py",
+            "program": "${workspaceFolder}/ai-service/scripts/run_supervisor.py",
             "args": ["${input:transcript}"],
-            "cwd": "${workspaceFolder}",
+            "cwd": "${workspaceFolder}/ai-service",
             "justMyCode": true,
             "console": "integratedTerminal"
         },
@@ -27,7 +27,7 @@
             "request": "launch",
             "module": "pytest",
             "args": ["-q"],
-            "cwd": "${workspaceFolder}",
+            "cwd": "${workspaceFolder}/ai-service",
             "justMyCode": false,
             "console": "integratedTerminal"
         }

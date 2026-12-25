@@ -24,7 +24,7 @@ router = APIRouter()
 
 class SupervisorEstimateRequest(BaseModel):
     transcript: str = Field(min_length=50, description="Raw transcript of the discovery meeting")
-    model: Literal["gpt-5", "gpt-5-mini"] | None = None
+    model: Literal["gpt-5.4", "gpt-5.4-mini"] | None = None
     reasoning_effort: Literal["minimal", "low", "medium", "high"] | None = None
 
 

@@ -4,7 +4,8 @@ from contextlib import asynccontextmanager
 from uuid import uuid4
 
 import structlog
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request,Depends
+from app.security import verify_service_token
 
 from app.embedding_pipeline.router import router as embeddings_router
 from app.graph.build import build_supervisor_graph
@@ -41,9 +42,11 @@ async def bind_request_id(request: Request, call_next):
     response.headers["X-Request-ID"] = request_id
     return response
 
+# Every AI endpoint requires the service token; /health stays open for the Docker healthcheck
+protected = [Depends(verify_service_token)]
 
-app.include_router(embeddings_router, prefix="/embeddings", tags=["embeddings"])
-app.include_router(supervisor_router, prefix="/supervisor", tags=["supervisor"])
+app.include_router(embeddings_router, prefix="/embeddings", tags=["embeddings"], dependencies=protected)
+app.include_router(supervisor_router, prefix="/supervisor", tags=["supervisor"], dependencies=protected)
 
 
 @app.get("/health")

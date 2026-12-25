@@ -30,7 +30,10 @@ def main() -> None:
     ingested = skipped = failed = total_chunks = 0
 
     # Each ingest embeds all the budget's chunks with OpenAI, so allow more than the default 5 s
-    with httpx.Client(base_url=args.api_url, timeout=60.0) as client:
+   
+    headers = {"X-Service-Token": get_settings().AI_SERVICE_TOKEN}
+    with httpx.Client(base_url=args.api_url, timeout=60.0, headers=headers) as client:
+
         for budget in budgets:
             budget_id = budget["budget_id"]
             # One document per budget: the file path alone would collide (source_path is unique)

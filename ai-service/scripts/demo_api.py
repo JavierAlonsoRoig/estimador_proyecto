@@ -8,11 +8,15 @@ import sys
 from pathlib import Path
 
 import httpx
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from app.config import get_settings  # noqa: E402
 
 BASE = "http://localhost:8000/supervisor/estimate"
 TRANSCRIPT = Path(f"data/transcripts/sample_transcript_{sys.argv[1] if len(sys.argv) > 1 else 'edge_case'}.txt")
+HEADERS = {"X-Service-Token": get_settings().AI_SERVICE_TOKEN}
 
-with httpx.Client(timeout=600) as client:  # a full run takes a minute or two
+with httpx.Client(timeout=600, headers=HEADERS) as client:  # a full run takes a minute or two
     print(">>> START")
     started = client.post(BASE, json={"transcript": TRANSCRIPT.read_text(encoding="utf-8")}).json()
     estimation_id = started["estimation_id"]

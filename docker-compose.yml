@@ -1,21 +1,43 @@
+# docker-compose.yml
 services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8501:8501"  # the ONLY port published to the host
+    environment:
+      AI_SERVICE_URL: http://ai-service:8000  # internal DNS: the service name
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?set AI_SERVICE_TOKEN in .env}
+    depends_on:
+      ai-service:
+        condition: service_healthy
+
+  ai-service:
+    build: ./ai-service
+    # No "ports:" on purpose: reachable only from the compose network
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?set OPENAI_API_KEY in .env}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?set AI_SERVICE_TOKEN in .env}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      LOGFIRE_TOKEN: ${LOGFIRE_TOKEN:-}
+      AGENT_MODEL: ${AGENT_MODEL:-gpt-5.4-mini}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # pgvector: vector store (embeddings) and relational store (LangGraph checkpoints) in one container
   postgres:
     image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_DB: estimator
-      POSTGRES_USER: estimator
-      POSTGRES_PASSWORD: estimator
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U estimator -d estimator"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
-
-  # ai_service: lo añadimos cuando tengamos Dockerfile (despliegue en servidor)
 
 volumes:
   postgres_data:
